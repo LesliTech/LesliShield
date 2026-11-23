@@ -57,6 +57,7 @@ en:
       view_password_length: "Your password must contain between %{minimum} and %{maximum} characters."
       view_title: "Create an account to discover Lesli"
     devise_sessions:
+      placeholder_email: "you@example.com"
       button_create_account: "Create account"
       button_log_in: "Log in"
       demo_email: "Email"
@@ -322,3 +323,17 @@ en:
     user/settings: {}
     user/shortcuts: {}
     users: {}
+    user_roles:
+      title: "Roles"
+      role: "Role"
+      select_role: "Select a role"
+      add: "Add role"
+      assigned: "Assigned roles"
+      remove: "Remove"
+      confirm_remove: "Remove the role %{role} from %{user}?"
+      empty: "This user has no assigned roles."
+      no_available_roles: "All available roles are already assigned."
+      description: "Roles determine what this user can see and do."
+      inactive: "Inactive"
+      inactive_help: "This role does not grant access while inactive."
+      read_only: "Read only"

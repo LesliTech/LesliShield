@@ -25,8 +25,7 @@ module LesliShield
         def validate_registration_terms
             unless ["1", true].include?(terms_accepted)
                 errors.add(:base, I18n.t(
-                    "overrides.lesli_shield.devise_registrations.message_terms_required",
-                    default: :"lesli_shield.devise_registrations.message_terms_required"
+                    "lesli_shield.devise_registrations.message_terms_required"
                 ))
             end
 

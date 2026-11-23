@@ -65,11 +65,10 @@ message through I18n when the host has additional eligibility requirements:
 
 ```yaml
 es:
-  overrides:
-    lesli_shield:
-      devise_registrations:
-        label_terms_html: "Tengo 18 años o más y acepto los %{terms}."
-        message_terms_required: "Debes confirmar que tienes 18 años o más y aceptas los términos."
+  lesli_shield:
+    devise_registrations:
+      label_terms_html: "Tengo 18 años o más y acepto los %{terms}."
+      message_terms_required: "Debes confirmar que tienes 18 años o más y aceptas los términos."
 ```
 
 Keep `%{terms}` in the label so Shield can insert the accessible link. This is a

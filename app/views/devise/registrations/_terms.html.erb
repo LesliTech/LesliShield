@@ -12,8 +12,7 @@
             checked: (["1", true].include?(resource.terms_accepted) && resource.current_registration_documents?),
             aria: { describedby: "registration-privacy-notice", invalid: resource.errors.any? } %>
         <%= form.label :terms_accepted, class: "cursor-pointer" do %>
-            <%= t("overrides.lesli_shield.devise_registrations.label_terms_html",
-                default: :"lesli_shield.devise_registrations.label_terms_html",
+            <%= t("lesli_shield.devise_registrations.label_terms_html",
                 terms: link_to(
                     t("lesli_shield.devise_registrations.link_terms"),
                     legal.fetch(:terms_url), target: "_blank", rel: "noopener",

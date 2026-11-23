@@ -31,8 +31,7 @@ Building a better future, one line of code at a time.
 %>
 
 <%
-title = I18n.t("overrides.lesli_shield.devise_registrations.view_title",
-        default: :"lesli_shield.devise_registrations.view_title")
+title = I18n.t("lesli_shield.devise_registrations.view_title")
 %>
 
 <%= render("devise/shared/application-devise", title: title) do %>
@@ -103,8 +102,7 @@ title = I18n.t("overrides.lesli_shield.devise_registrations.view_title",
 
         <%= form.field_control_button(
             I18n.t(
-                "overrides.lesli_shield.devise_registrations.button_create_account",
-                default: :"lesli_shield.devise_registrations.button_create_account"
+                "lesli_shield.devise_registrations.button_create_account"
             ),
             {
                 class: "w-full",

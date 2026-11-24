@@ -1,4 +1,4 @@
 module LesliShield
-  VERSION = "1.1.10"
-  BUILD = "1795131757"
+  VERSION = "1.1.11"
+  BUILD = "1795527334"
 end

@@ -33,9 +33,8 @@ Devise.setup do |config|
     config.http_authenticatable_on_xhr = false
     config.navigational_formats = [:html, :json]
 
-    # The current navigation renders logout as a regular link. Retain GET until
-    # those callers are migrated to submit a DELETE request.
-    config.sign_out_via = :get
+    # Signing out changes the session and must be protected against CSRF.
+    config.sign_out_via = :delete
 
     # Password authentication
     config.stretches = Rails.env.test? ? 1 : 12

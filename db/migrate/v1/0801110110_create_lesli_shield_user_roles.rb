@@ -37,7 +37,10 @@ class CreateLesliShieldUserRoles < ActiveRecord::Migration[6.0]
             t.timestamps
         end
 
-        add_reference(:lesli_shield_user_roles, :user, foreign_key: { to_table: :lesli_users })
-        add_reference(:lesli_shield_user_roles, :role, foreign_key: { to_table: :lesli_roles })
+        add_reference(:lesli_shield_user_roles, :user, null: false, foreign_key: { to_table: :lesli_users })
+        add_reference(:lesli_shield_user_roles, :role, null: false, foreign_key: { to_table: :lesli_roles })
+
+        # Preserve removed assignments as history, but allow only one active pair.
+        add_index(:lesli_shield_user_roles, [:user_id, :role_id], unique: true, where: "deleted_at IS NULL", name: "idx_shield_user_roles_unique_active_assignment")
     end
 end

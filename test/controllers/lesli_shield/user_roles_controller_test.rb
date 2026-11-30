@@ -3,6 +3,7 @@ require_relative "../../support/role_security_test_helpers"
 
 module LesliShield
     class UserRolesControllerTest < ActionController::TestCase
+        include Devise::Test::ControllerHelpers
         include RoleSecurityTestHelpers
         tests User::RolesController
 
@@ -83,7 +84,7 @@ module LesliShield
                         }
                     end
                 end
-                assignment = assign_role(other.fetch(:user), other.fetch(:manager_role))
+                assignment = other.fetch(:user).user_roles.find_by!(role: other.fetch(:manager_role))
                 assert_raises(ActiveRecord::RecordNotFound) do
                     delete :destroy, params: { user_id: context.fetch(:user).id, id: assignment.id }
                 end

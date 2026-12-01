@@ -1,7 +1,7 @@
 PATH
   remote: .
   specs:
-    lesli_shield (1.1.12)
+    lesli_shield (1.1.13)
       devise (~> 5.0.0)
       lesli (~> 5.1.0)
 

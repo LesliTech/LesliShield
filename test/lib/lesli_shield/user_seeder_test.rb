@@ -51,7 +51,47 @@ module LesliShield
             assert_equal 1, user.user_roles.where(role: role).count
         end
 
+        test "production hides the initial password and explains recovery" do
+            output = seed_output(environment: "production")
+            refute_includes output, "SecretSeedPassword123!"
+            assert_includes output, "Use password recovery"
+        end
+
+        test "development can display the initial password" do
+            assert_includes seed_output(environment: "development"), "SecretSeedPassword123!"
+        end
+
+        test "explicit demo mode can display the initial password" do
+            assert_includes seed_output(environment: "production", demo: true), "SecretSeedPassword123!"
+        end
+
+        test "other environments do not display the initial password" do
+            refute_includes seed_output(environment: "staging"), "SecretSeedPassword123!"
+        end
+
         private
+
+        def seed_output(environment:, demo: false)
+            original_environment = Rails.env
+            original_demo = Lesli.config.demo
+            Lesli.config.demo = demo
+            account = create_account
+            role = create_role(account, "owner")
+            Rails.env = environment
+            capture_io do
+                create_account_user(
+                    account: account,
+                    email: "seed-output-#{SecureRandom.hex(4)}@example.com",
+                    role_name: role.name,
+                    first_name: "Seed",
+                    last_name: "User",
+                    password: "SecretSeedPassword123!"
+                )
+            end.join
+        ensure
+            Rails.env = original_environment
+            Lesli.config.demo = original_demo
+        end
 
         def create_account
             identifier = SecureRandom.hex(4)

@@ -85,7 +85,9 @@ class Users::SessionsController < Devise::SessionsController
 
         flash.delete(:notice)
         rollback_web_session
-        throw(:warden, auth_options.merge(message: :invalid))
+        # Signing out invalidates the CSRF token. Redirect to a fresh login
+        # request instead of recalling #new with the original POST and token.
+        throw(:warden, auth_options.except(:recall).merge(message: :invalid))
     end
 
     # Devise has already established the web session when its create action

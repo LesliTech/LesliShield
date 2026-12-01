@@ -86,6 +86,33 @@ module Users
             assert_select 'input[name="user[time_zone]"]', count: 0
         end
 
+        test "rejects a user without roles with CSRF enabled and allows a fresh login" do
+            original_forgery_protection = ActionController::Base.allow_forgery_protection
+            ActionController::Base.allow_forgery_protection = true
+            user = create_login_user
+            user.user_roles.destroy_all
+            get new_user_session_path
+            token = css_select('input[name="authenticity_token"]').first["value"]
+
+            assert_no_difference(-> { LesliShield::User::Session.where(user_id: user.id).count }) do
+                post "/login", params: login_params_for(user).merge(authenticity_token: token)
+            end
+
+            assert_redirected_to new_user_session_path
+            assert_nil request.session[:user_session_id]
+            assert_nil request.session["warden.user.user.key"]
+            follow_redirect!
+            assert_response :success
+
+            eligible_user = create_login_user
+            fresh_token = css_select('input[name="authenticity_token"]').first["value"]
+            post "/login", params: login_params_for(eligible_user).merge(authenticity_token: fresh_token)
+            assert_redirected_to "/dashboard"
+            assert request.session[:user_session_id]
+        ensure
+            ActionController::Base.allow_forgery_protection = original_forgery_protection
+        end
+
         private
 
         def create_login_user(active: true)
@@ -110,18 +137,11 @@ module Users
         end
 
         def create_account(identifier)
-            email = "account-#{identifier}@example.com"
-            timestamp = Time.current
-
-            Lesli::Account.insert_all!([{
+            Lesli::Account.create!(
                 name: "Login test",
-                email: email,
-                status: "active",
-                created_at: timestamp,
-                updated_at: timestamp
-            }])
-
-            Lesli::Account.find_by!(email: email)
+                email: "account-#{identifier}@example.com",
+                status: "active"
+            )
         end
 
         def create_role(account, identifier)

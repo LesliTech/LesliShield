@@ -11,6 +11,7 @@
 
 
 @source "../../app/views/devise/shared/_application-devise.html.erb";
+@source "../../app/views/devise/shared/_error_messages.html.erb";
 @source "../../app/views/devise/sessions/new.html.erb";
 @source "../../app/views/devise/shared/_demo.html.erb";
 @source "../../app/views/devise/shared/_links.html.erb";

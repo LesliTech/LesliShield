@@ -52,10 +52,14 @@ module Users
             assert_empty user.roles
             assert_nil request.session["warden.user.user.key"]
             assert_equal(
-                I18n.t("devise.registrations.signed_up_but_invalid"),
+                I18n.t("devise.registrations.signed_up_but_#{user.inactive_message}"),
                 flash[:notice]
             )
             assert_equal [user.email], ActionMailer::Base.deliveries.last.to
+            follow_redirect!
+            assert_response :success
+            assert_select '[role="status"][aria-live="polite"].bg-success-50.border-success-200.font-semibold',
+                text: I18n.t("devise.registrations.signed_up_but_#{user.inactive_message}"), count: 1
         end
 
         test "renders validation errors without echoing either password" do

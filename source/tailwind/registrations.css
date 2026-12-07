@@ -9,6 +9,7 @@
 
 @source "../../app/views/devise/registrations/*.html.erb";
 @source "../../app/views/devise/shared/_application-devise.html.erb";
+@source "../../app/views/devise/shared/_error_messages.html.erb";
 
 @layer components {
     .lesli-auth-visual {

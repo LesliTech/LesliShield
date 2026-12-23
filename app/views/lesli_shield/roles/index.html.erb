@@ -11,7 +11,7 @@
 
     <% if @roles.fetch(:records).any? %>
         <%= render "role_list", roles: @roles.fetch(:records) %>
-        <%= render "pagination", pagination: @roles.fetch(:pagination) %>
+        <%= render LesliView::Elements::Pagination.new(@roles.fetch(:pagination)) %>
     <% else %>
         <%= render "empty_state", filters: @filters %>
     <% end %>

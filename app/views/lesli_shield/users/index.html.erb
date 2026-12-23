@@ -38,4 +38,5 @@ columns = [{
         records: @users[:records],
         link: lambda {|user| user_path(user.id) }
     )) %>
-<% end %> 
+    <%= render LesliView::Elements::Pagination.new(@users.fetch(:pagination)) %>
+<% end %>

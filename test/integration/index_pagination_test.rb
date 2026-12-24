@@ -22,7 +22,18 @@ module LesliShield
 
             get lesli_shield.roles_path, params: { search: "Editor", perPage: 1 }
             assert_response :success
-            assert_select "nav a[href=?]", lesli_shield.roles_path(search: "Editor", page: 2, perPage: 1)
+            next_page = lesli_shield.roles_path(search: "Editor", page: 2, perPage: 1)
+            assert_select "turbo-frame#shield_roles[data-turbo-action='advance']" do
+                assert_select "nav a[href=?]:not([data-turbo-frame])", next_page
+                assert_select "tbody a[data-turbo-frame='_top']", minimum: 1
+            end
+            first_page = css_select("tbody").text
+
+            get next_page, headers: { "Turbo-Frame" => "shield_roles" }
+            assert_response :success
+            assert_select "turbo-frame#shield_roles tbody tr", count: 1
+            assert_not_equal first_page, css_select("tbody").text
+            assert_select "turbo-frame#shield_roles nav a[href=?]", lesli_shield.roles_path(search: "Editor", page: 1, perPage: 1)
         end
 
         test "paginates account users and keeps the page size in both directions" do
@@ -32,13 +43,17 @@ module LesliShield
 
             get lesli_shield.users_path, params: { perPage: 1 }
             assert_response :success
-            assert_select "tbody tr", count: 1
-            assert_select "nav a[href=?][data-turbo-frame='_top']", lesli_shield.users_path(page: 2, perPage: 1)
+            next_page = lesli_shield.users_path(page: 2, perPage: 1)
+            assert_select "turbo-frame#shield_users[data-turbo-action='advance']" do
+                assert_select "tbody tr", count: 1
+                assert_select "tbody a[data-turbo-frame='_top']", minimum: 1
+                assert_select "nav a[href=?]:not([data-turbo-frame])", next_page
+            end
             first_page = css_select("tbody").text
 
-            get lesli_shield.users_path, params: { perPage: 1, page: 2 }
+            get next_page, headers: { "Turbo-Frame" => "shield_users" }
             assert_response :success
-            assert_select "tbody tr", count: 1
+            assert_select "turbo-frame#shield_users tbody tr", count: 1
             assert_not_equal first_page, css_select("tbody").text
             assert_select "nav a[href=?]", lesli_shield.users_path(page: 1, perPage: 1)
             assert_select "nav a[href=?]", lesli_shield.users_path(page: 3, perPage: 1), count: 0

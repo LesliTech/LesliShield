@@ -9,10 +9,12 @@
 
     <%= render "filters", filters: @filters %>
 
-    <% if @roles.fetch(:records).any? %>
-        <%= render "role_list", roles: @roles.fetch(:records) %>
-        <%= render LesliView::Elements::Pagination.new(@roles.fetch(:pagination)) %>
-    <% else %>
-        <%= render "empty_state", filters: @filters %>
+    <%= turbo_frame_tag "shield_roles", data: { turbo_action: "advance" } do %>
+        <% if @roles.fetch(:records).any? %>
+            <%= render "role_list", roles: @roles.fetch(:records) %>
+            <%= render LesliView::Elements::Pagination.new(@roles.fetch(:pagination)) %>
+        <% else %>
+            <%= render "empty_state", filters: @filters %>
+        <% end %>
     <% end %>
 <% end %>

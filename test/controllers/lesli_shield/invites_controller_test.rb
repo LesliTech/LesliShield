@@ -2,6 +2,7 @@ require "test_helper"
 
 module LesliShield
     class InvitesControllerTest < ActionController::TestCase
+        include Devise::Test::ControllerHelpers
         tests InvitesController
 
         test "loads invitations only from the current account" do
@@ -383,18 +384,12 @@ module LesliShield
 
         def insert_account_context(identifier)
             timestamp = Time.current
-            account_id = Lesli::Account.insert_all!([{
+            account = Lesli::Account.create!(
                 email: "#{identifier}-account@example.com",
                 name: "Account #{identifier}",
-                status: "active",
-                created_at: timestamp,
-                updated_at: timestamp
-            }]).rows.first.first
-            shield_account_id = LesliShield::Account.insert_all!([{
-                account_id: account_id,
-                created_at: timestamp,
-                updated_at: timestamp
-            }]).rows.first.first
+                status: "active"
+            )
+            account_id = account.id
             user_id = Lesli::User.insert_all!([{
                 account_id: account_id,
                 uid: "UID-#{identifier}",
@@ -408,8 +403,8 @@ module LesliShield
             }]).rows.first.first
 
             {
-                account: Lesli::Account.find(account_id),
-                shield_account: LesliShield::Account.find(shield_account_id),
+                account: account,
+                shield_account: account.shield,
                 user: Lesli::User.find(user_id)
             }
         end

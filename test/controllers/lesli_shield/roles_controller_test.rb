@@ -5,6 +5,7 @@ require_relative "../../support/role_security_test_helpers"
 
 module LesliShield
     class RolesControllerTest < ActionController::TestCase
+        include Devise::Test::ControllerHelpers
         include RoleSecurityTestHelpers
 
         tests RolesController
@@ -12,6 +13,7 @@ module LesliShield
         test "navigation hides unavailable screens and preserves personal account actions" do
             context = insert_account_context("navigation-permissions")
             grant_privilege(context, controller: "lesli_shield/roles", action: "index")
+            grant_privilege(context, controller: "lesli_shield/profiles", action: "show")
 
             with_authenticated_request(context.fetch(:user)) do
                 get :index

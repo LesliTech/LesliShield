@@ -83,6 +83,7 @@ module LesliShield
                 created_at: timestamp,
                 updated_at: timestamp
             }]).rows.first.first
+            LesliAudit::Account.create!(account_id: account_id) if defined?(LesliAudit)
             shield_account_id = Account.insert_all!([{
                 account_id: account_id,
                 created_at: timestamp,
@@ -168,6 +169,7 @@ module LesliShield
             Lesli::User.unscoped.where(id: @record_ids[:users]).delete_all!
             Lesli::Role.unscoped.where(id: @record_ids[:roles]).delete_all!
             Account.unscoped.where(id: @record_ids[:shield_accounts]).delete_all!
+            LesliAudit::Account.unscoped.where(account_id: @record_ids[:accounts]).delete_all! if defined?(LesliAudit)
             Lesli::Account.unscoped.where(id: @record_ids[:accounts]).delete_all!
         end
     end

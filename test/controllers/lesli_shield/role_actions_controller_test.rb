@@ -5,6 +5,7 @@ require_relative "../../support/role_security_test_helpers"
 
 module LesliShield
     class RoleActionsControllerTest < ActionController::TestCase
+        include Devise::Test::ControllerHelpers
         include RoleSecurityTestHelpers
 
         tests Role::ActionsController

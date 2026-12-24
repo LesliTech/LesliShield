@@ -306,15 +306,10 @@ module LesliShield
             identifier = SecureRandom.hex(8)
             timestamp = Time.current
 
-            Lesli::Account.insert_all!([{
+            account = Lesli::Account.create!(
                 name: "Profile test",
                 email: "profile-account-#{identifier}@example.com",
-                status: "active",
-                created_at: timestamp,
-                updated_at: timestamp
-            }])
-            account = Lesli::Account.find_by!(
-                email: "profile-account-#{identifier}@example.com"
+                status: "active"
             )
 
             Lesli::Role.insert_all!([{

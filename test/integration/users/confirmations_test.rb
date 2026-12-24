@@ -69,8 +69,13 @@ module Users
 
         test "assigns the shared account and default role in single-account mode" do
             Lesli.config.security[:allow_multiaccount] = false
-            account = Lesli::Account.first!
-            default_role = create_role(account, "guest")
+            account = Lesli::Account.first || Lesli::Account.create!(
+                name: "Confirmation test", email: "confirmation@example.test", status: :active
+            )
+            default_role = account.roles.find_or_create_by!(name: "guest") do |role|
+                role.active = true
+                role.permission_level = 10
+            end
             user, raw_token = create_unconfirmed_user
 
             assert_no_difference -> { Lesli::Account.count } do
@@ -218,38 +223,6 @@ module Users
             user.save!
 
             [user, raw_token]
-        end
-
-        def create_account
-            identifier = SecureRandom.hex(8)
-            timestamp = Time.current
-            email = "confirmation-account-#{identifier}@example.com"
-
-            Lesli::Account.insert_all!([{
-                name: "Confirmation test",
-                email: email,
-                status: "active",
-                created_at: timestamp,
-                updated_at: timestamp
-            }])
-
-            Lesli::Account.find_by!(email: email)
-        end
-
-        def create_role(account, name)
-            timestamp = Time.current
-
-            Lesli::Role.insert_all!([{
-                account_id: account.id,
-                active: true,
-                name: name,
-                code: "#{name}-#{SecureRandom.hex(4)}",
-                permission_level: 10,
-                created_at: timestamp,
-                updated_at: timestamp
-            }])
-
-            Lesli::Role.find_by!(account: account, name: name)
         end
     end
 end

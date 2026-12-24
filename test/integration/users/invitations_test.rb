@@ -158,18 +158,12 @@ module Users
         def insert_account_context
             identifier = SecureRandom.hex(6)
             timestamp = Time.current
-            account_id = Lesli::Account.insert_all!([{
+            account = Lesli::Account.create!(
                 email: "invitation-account-#{identifier}@example.com",
                 name: "Invitation account #{identifier}",
-                status: "active",
-                created_at: timestamp,
-                updated_at: timestamp
-            }]).rows.first.first
-            shield_account_id = LesliShield::Account.insert_all!([{
-                account_id: account_id,
-                created_at: timestamp,
-                updated_at: timestamp
-            }]).rows.first.first
+                status: "active"
+            )
+            account_id = account.id
             owner_id = Lesli::User.insert_all!([{
                 account_id: account_id,
                 uid: "INVITER-#{identifier}",
@@ -193,8 +187,8 @@ module Users
             }]).rows.first.first
 
             {
-                account: Lesli::Account.find(account_id),
-                shield_account: LesliShield::Account.find(shield_account_id),
+                account: account,
+                shield_account: account.shield,
                 owner: Lesli::User.find(owner_id),
                 role: Lesli::Role.find(role_id)
             }

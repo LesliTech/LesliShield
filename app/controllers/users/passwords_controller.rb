@@ -111,7 +111,8 @@ class Users::PasswordsController < Devise::PasswordsController
     # create a web session when the user also passes LesliShield's account, role,
     # confirmation, and lock checks.
     def sign_in_after_reset_password?
-        super && resource.active_for_authentication?
+        super && resource.active_for_authentication? &&
+            LesliShield::UserValidatorService.new(resource).validate.valid?
     end
 
     private

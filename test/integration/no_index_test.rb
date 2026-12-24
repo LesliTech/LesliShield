@@ -11,7 +11,7 @@ class ShieldNoIndexTest < ActionDispatch::IntegrationTest
     end
 
     test "protected Shield routes do not receive a new indexing header" do
-        ["/shield/profile", "/shield/roles", "/shield"].each do |path|
+        [lesli_shield.profile_path, lesli_shield.roles_path, lesli_shield.root_path].each do |path|
             get path
             assert_response :redirect
             assert_nil response.headers["X-Robots-Tag"], path

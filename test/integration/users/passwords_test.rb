@@ -106,6 +106,21 @@ module Users
             assert_nil request.session[:user_session_id]
         end
 
+        test "a password reset cannot bypass the active role requirement" do
+            user = create_recoverable_user
+            user.user_roles.destroy_all
+            token = password_reset_token_for(user)
+
+            assert_no_difference -> { LesliShield::User::Session.where(user_id: user.id).count } do
+                put user_password_path, params: password_update_params(token)
+            end
+
+            assert_redirected_to new_user_session_path
+            assert user.reload.valid_password?("new-password-123")
+            assert_nil request.session["warden.user.user.key"]
+            assert_nil request.session[:user_session_id]
+        end
+
         test "keeps password values out of the response after validation fails" do
             user = create_recoverable_user
             token = password_reset_token_for(user)
@@ -166,18 +181,11 @@ module Users
         end
 
         def create_account(identifier)
-            email = "password-account-#{identifier}@example.com"
-            timestamp = Time.current
-
-            Lesli::Account.insert_all!([{
+            Lesli::Account.create!(
                 name: "Password test",
-                email: email,
-                status: "active",
-                created_at: timestamp,
-                updated_at: timestamp
-            }])
-
-            Lesli::Account.find_by!(email: email)
+                email: "password-account-#{identifier}@example.com",
+                status: "active"
+            )
         end
 
         def create_role(account, identifier)
